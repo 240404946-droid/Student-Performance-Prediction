@@ -1,0 +1,18 @@
+FROM python:3.14-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /app
+
+COPY requirements-backend.txt ./requirements.txt
+RUN python -m pip install --no-cache-dir --upgrade pip \
+    && python -m pip install --no-cache-dir -r requirements.txt
+
+COPY backend.py ./backend.py
+COPY student_performance_model_docker.pkl ./student_performance_model_docker.pkl
+COPY student_preprocessor_docker.pkl ./student_preprocessor_docker.pkl
+
+EXPOSE 5000
+
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "1", "--timeout", "120", "backend:app"]
